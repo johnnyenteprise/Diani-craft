@@ -1,0 +1,56 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@(ViewData["Title"] is string t ? $"{t} — Loopcraft Studio" : "Loopcraft Studio — Crochet Pattern Designer")</title>
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a asp-page="/Index" class="site-brand">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="#C2593F"/>
+          <path d="M9.5 19.5C7 17 7 12.2 10 9.6C12.8 7.2 17.2 7.5 19.3 10.4C21.2 13 20.4 17 17.5 18.8C15 20.3 12 19.4 11.4 16.9C10.9 14.8 12.4 12.9 14.4 12.9C16 12.9 17.1 14 16.9 15.5" stroke="#FAF8F4" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M7.5 21.2L20.8 7.2" stroke="#F6D5C8" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="21" cy="7" r="1.4" fill="#FAF8F4"/>
+        </svg>
+        <span>Loopcraft</span>
+      </a>
+      <nav class="site-nav">
+        <a asp-page="/Index" class="nav-link">Home</a>
+        <a href="/p/heart22demo" class="nav-link">Sample Share</a>
+        @if (SignInManager.IsSignedIn(User))
+        {
+          <a asp-page="/Designer/Index" class="sbtn sbtn-primary">Open Studio</a>
+          <form asp-page="/Account/Logout" method="post" style="display:inline;">
+            <button type="submit" class="sbtn sbtn-ghost">Sign out</button>
+          </form>
+        }
+        else
+        {
+          <a asp-page="/Account/Login" class="sbtn sbtn-ghost">Sign in</a>
+          <a asp-page="/Account/Register" class="sbtn sbtn-primary">Create account</a>
+        }
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    @RenderBody()
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>Loopcraft Studio · ASP.NET Core Razor Pages + EF Core</span>
+      <span>Built for crochet pattern creators &amp; independent marketplaces</span>
+    </div>
+  </footer>
+
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

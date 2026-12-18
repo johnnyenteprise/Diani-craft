@@ -1,0 +1,16 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Something went wrong</h1>
+    <p class="sub">An unexpected error occurred while processing your request.</p>
+    @if (Model.ShowRequestId)
+    {
+      <p style="font-size:12px;color:var(--ink-muted);">Request ID: <code class="mono">@Model.RequestId</code></p>
+    }
+    <a asp-page="/Index" class="sbtn sbtn-primary">Return Home</a>
+  </div>
+</div>

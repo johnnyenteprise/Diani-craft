@@ -1,0 +1,84 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="@tokens.RequestToken" />
+  <title>@(ViewData["Title"] ?? "Loopcraft Studio — Designer")</title>
+  <link rel="stylesheet" href="~/css/studio.css" asp-append-version="true" />
+  <style>
+    .user-menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 2px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #2B241E;
+      color: #FAF8F4;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .signout-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      background: var(--bg-chrome);
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .signout-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+    .locked-note {
+      background: var(--ochre-soft);
+      border: 1px solid #E5CE9E;
+      color: #7D5611;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      margin-top: 8px;
+    }
+    .topbar { gap: 10px; }
+    .topbar-left { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+    .brand, .view-switcher, .topbar-right { flex-shrink: 0; }
+    .doc-meta { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+    .title-input { min-width: 80px; flex: 1 1 100px; width: auto !important; max-width: 240px; }
+    .save-pill, .listed-pill { flex-shrink: 0; }
+    @@media (max-width: 1460px) {
+      .topbar .btn { height: 32px; padding: 0 9px; font-size: 12px; gap: 5px; }
+      .view-tab { height: 28px; padding: 0 9px; font-size: 12px; }
+      .tab-tag { display: none; }
+    }
+    @@media (max-width: 1320px) {
+      .save-pill { display: none; }
+      .user-avatar { display: none; }
+    }
+  </style>
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+  @RenderBody()
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

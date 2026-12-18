@@ -1,0 +1,47 @@
+@page
+@model Loopcraft.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create your studio</h1>
+    <p class="sub">Start with a free starter pattern and save unlimited drafts to your workspace.</p>
+
+    <form method="post">
+      <div asp-validation-summary="ModelOnly" class="val-summary"></div>
+      <input type="hidden" asp-for="ReturnUrl" />
+
+      <div class="fgroup">
+        <label asp-for="Input.DisplayName">Studio or Designer Name</label>
+        <input asp-for="Input.DisplayName" autocomplete="name" placeholder="e.g. Chidinma Loops" />
+        <span asp-validation-for="Input.DisplayName"></span>
+      </div>
+
+      <div class="fgroup">
+        <label asp-for="Input.Email">Email</label>
+        <input asp-for="Input.Email" autocomplete="email" placeholder="you@studio.com" />
+        <span asp-validation-for="Input.Email"></span>
+      </div>
+
+      <div class="fgroup">
+        <label asp-for="Input.Password">Password (8+ chars, upper, lower, number)</label>
+        <input asp-for="Input.Password" type="password" autocomplete="new-password" />
+        <span asp-validation-for="Input.Password"></span>
+      </div>
+
+      <div class="fgroup">
+        <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+        <input asp-for="Input.ConfirmPassword" type="password" autocomplete="new-password" />
+        <span asp-validation-for="Input.ConfirmPassword"></span>
+      </div>
+
+      <button type="submit" class="sbtn sbtn-primary" style="width:100%;">Create Account &amp; Open Studio</button>
+    </form>
+
+    <div class="auth-foot">
+      Already have an account? <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>
+    </div>
+  </div>
+</div>

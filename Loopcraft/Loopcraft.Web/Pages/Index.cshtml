@@ -1,0 +1,90 @@
+@page
+@model IndexModel
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">ASP.NET Core Razor Pages · EF Core · Live Studio</span>
+      <h1>Design, convert, and sell crochet patterns in one studio.</h1>
+      <p>
+        Create colorwork and stitch-symbol charts with real bottom-to-top RS/WS numbering,
+        convert images into editable yarn grids, export printable PDFs, and publish directly
+        to a built-in creator marketplace.
+      </p>
+      <div class="hero-actions">
+        @if (SignInManager.IsSignedIn(User))
+        {
+          <a asp-page="/Designer/Index" class="sbtn sbtn-primary sbtn-lg">Open Pattern Designer →</a>
+        }
+        else
+        {
+          <a asp-page="/Account/Login" class="sbtn sbtn-primary sbtn-lg">Sign In to Studio →</a>
+          <a asp-page="/Account/Register" class="sbtn sbtn-secondary sbtn-lg">Create Free Account</a>
+        }
+        <a href="/p/heart22demo" class="sbtn sbtn-ghost sbtn-lg">View Shared Pattern</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      @if (!string.IsNullOrEmpty(Model.HeroPreviewSvg))
+      {
+        <img src="@Model.HeroPreviewSvg" alt="@Model.HeroTitle preview" />
+        <div class="hero-card-meta">
+          <span><strong>@Model.HeroTitle</strong> · live from EF Core</span>
+          <a href="/p/@Model.HeroShareToken" style="color:var(--accent);font-weight:600;text-decoration:none;">Inspect share →</a>
+        </div>
+      }
+      else
+      {
+        <div style="padding:60px 20px;text-align:center;color:var(--ink-muted);">
+          Sign in to start designing your first crochet chart.
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature">
+      <span class="tag">Phase 1 · MVP</span>
+      <h3>Interactive Chart Engine</h3>
+      <p>High-DPI Canvas 2D grid supporting symmetry mirror draw, flood fill, 8 CYC crochet stitch symbols, gauge aspect ratios, and stroke-level undo/redo.</p>
+    </div>
+    <div class="feature">
+      <span class="tag">Phase 1 · MVP</span>
+      <h3>Image → Chart &amp; Instructions</h3>
+      <p>Perceptual CIELAB K-Means++ quantization converts photos into editable yarn charts. Written rows update live with RS/WS alternation and yarn estimates.</p>
+    </div>
+    <div class="feature">
+      <span class="tag">Phase 2 · Marketplace</span>
+      <h3>Protected Pattern Store (USD)</h3>
+      <p>Paid listings withhold full integer grids on the server until purchased, exposing watermarked SVG previews and configurable free teaser rows instead.</p>
+    </div>
+  </section>
+
+  @if (Model.FeaturedListings.Count > 0)
+  {
+    <section>
+      <h2 class="section-title">Featured Community Patterns</h2>
+      <p class="section-sub">Loaded live from <code>MarketplaceListings</code> in EF Core (@Model.TotalListedCount listed).</p>
+      <div class="preview-grid">
+        @foreach (var item in Model.FeaturedListings)
+        {
+          <a asp-page="/Designer/Index" class="pcard">
+            <img src="@item.PreviewSvgDataUrl" alt="@item.Title" />
+            <div class="pcard-body">
+              <div class="pcard-top">
+                <span class="pcard-title">@item.Title</span>
+                <span class="pcard-price">@(item.Marketplace.PriceUsd <= 0 ? "Free" : $"${item.Marketplace.PriceUsd:0.00}")</span>
+              </div>
+              <div class="pcard-meta">by @item.Author · @item.Width×@item.Height · @item.Marketplace.SkillLevel</div>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+  }
+</div>

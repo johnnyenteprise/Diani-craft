@@ -1,0 +1,57 @@
+@page
+@model Loopcraft.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to open your Loopcraft crochet studio and saved patterns.</p>
+
+    @if (Model.ShowDemoHint)
+    {
+      <div class="demo-box">
+        <strong>Development Demo Account</strong>
+        <div class="demo-box-row">
+          <div>
+            <code>@Model.DemoEmail</code><br />
+            <code>@Model.DemoPassword</code>
+          </div>
+          <form method="post" asp-page-handler="Demo">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <button type="submit" class="sbtn sbtn-secondary" style="padding:6px 11px;font-size:12px;">1-Click Demo Sign In</button>
+          </form>
+        </div>
+      </div>
+    }
+
+    <form method="post">
+      <div asp-validation-summary="ModelOnly" class="val-summary"></div>
+      <input type="hidden" asp-for="ReturnUrl" />
+
+      <div class="fgroup">
+        <label asp-for="Input.Email">Email</label>
+        <input asp-for="Input.Email" autocomplete="email" placeholder="you@studio.com" />
+        <span asp-validation-for="Input.Email"></span>
+      </div>
+
+      <div class="fgroup">
+        <label asp-for="Input.Password">Password</label>
+        <input asp-for="Input.Password" type="password" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password"></span>
+      </div>
+
+      <div class="fgroup" style="display:flex;align-items:center;gap:7px;">
+        <input asp-for="Input.RememberMe" style="accent-color:var(--accent);width:15px;height:15px;" />
+        <label asp-for="Input.RememberMe" style="margin:0;cursor:pointer;">Keep me signed in for 14 days</label>
+      </div>
+
+      <button type="submit" class="sbtn sbtn-primary" style="width:100%;">Sign In</button>
+    </form>
+
+    <div class="auth-foot">
+      New to Loopcraft? <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl">Create a free account</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,104 @@
+@page "/p/{token}"
+@model Loopcraft.Web.Pages.Patterns.ShareModel
+@{
+    ViewData["Title"] = Model.Lookup?.Pattern?.Title ?? Model.Lookup?.LockedListing?.Title ?? "Pattern Not Found";
+}
+
+<div class="share-shell">
+  @if (Model.Lookup is null)
+  {
+    <div class="share-card" style="text-align:center;padding:48px 24px;">
+      <h1 style="font-family:var(--serif);margin:0 0 8px;">Pattern unavailable</h1>
+      <p style="color:var(--ink-secondary);margin:0 0 20px;">This pattern link may be private, expired, or removed.</p>
+      <a asp-page="/Index" class="sbtn sbtn-primary">Back to Loopcraft</a>
+    </div>
+  }
+  else if (Model.Lookup.IsPaidLocked && Model.Lookup.LockedListing is { } locked)
+  {
+    <div class="share-card">
+      <div class="share-head">
+        <div>
+          <span class="eyebrow">Marketplace Pattern Preview · $@locked.Marketplace.PriceUsd.ToString("0.00") USD</span>
+          <h1>@locked.Title</h1>
+          <p>by <strong>@locked.Author</strong> (@locked.AuthorHandle) · @locked.Width sts × @locked.Height rows · @locked.Marketplace.SkillLevel</p>
+        </div>
+        <div class="share-actions">
+          <a asp-page="/Designer/Index" class="sbtn sbtn-primary">Unlock in Marketplace — $@locked.Marketplace.PriceUsd.ToString("0.00")</a>
+        </div>
+      </div>
+
+      <div class="share-canvas-wrap">
+        <img src="@locked.PreviewSvgDataUrl" alt="@locked.Title preview" style="max-width:460px;width:100%;border-radius:8px;" />
+        <p style="font-size:12px;color:var(--ink-muted);margin:10px 0 0;">
+          Full stitch grid, symbols, and printable PDF are withheld on the server until purchased.
+        </p>
+      </div>
+
+      <p style="color:var(--ink-secondary);line-height:1.55;">@locked.Marketplace.Description</p>
+
+      <div class="share-yarn-row">
+        @foreach (var y in locked.YarnSummary)
+        {
+          <span class="yarn-pill"><i style="background:@y.Hex"></i>@y.Name (~@y.Yards yd)</span>
+        }
+      </div>
+
+      <h2 style="font-family:var(--serif);font-size:18px;margin:0 0 10px;">Free Teaser Rows (1–@locked.PreviewTeaserRows.Count)</h2>
+      <div class="share-rows">
+        @foreach (var r in locked.PreviewTeaserRows)
+        {
+          <div class="share-row"><b>@r.Label @r.RowNum [@r.Side @r.Arrow]</b>@r.Text.</div>
+        }
+      </div>
+    </div>
+  }
+  else if (Model.Lookup.Pattern is { } pat)
+  {
+    <div class="share-card">
+      <div class="share-head">
+        <div>
+          <span class="eyebrow">Shared Crochet Chart · Read-Only</span>
+          <h1>@pat.Title</h1>
+          <p>
+            by <strong>@pat.Author</strong> (@pat.AuthorHandle) ·
+            @pat.Width sts × @pat.Height rows ·
+            @(pat.WorkingDirection == "round" ? "Worked in the round (RS ←)" : "Worked flat (RS ← / WS →)")
+          </p>
+          @if (!string.IsNullOrWhiteSpace(pat.Description))
+          {
+            <p style="margin-top:8px;">@pat.Description</p>
+          }
+        </div>
+        <div class="share-actions">
+          <button type="button" class="sbtn sbtn-secondary" id="btnShareCopy">Copy Instructions</button>
+          <button type="button" class="sbtn sbtn-primary" id="btnSharePrint">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="share-canvas-wrap">
+        <div class="share-toggles">
+          <label><input type="checkbox" id="shGrid" checked /> Gridlines</label>
+          <label><input type="checkbox" id="shColorSym" checked /> Color key symbols</label>
+          <label><input type="checkbox" id="shStitchSym" @(pat.CraftType == "standard" ? "checked" : "") /> Stitch symbols</label>
+          <label><input type="checkbox" id="shDirs" checked /> RS / WS arrows</label>
+        </div>
+        <img id="shareChartImg" alt="@pat.Title chart" style="max-width:100%;max-height:540px;width:auto;height:auto;border-radius:8px;border:1px solid var(--border);background:#fff;" />
+      </div>
+
+      <h2 style="font-family:var(--serif);font-size:18px;margin:0 0 8px;">Yarn &amp; Color Key</h2>
+      <div class="share-yarn-row" id="shareYarnRow"></div>
+
+      <h2 style="font-family:var(--serif);font-size:18px;margin:18px 0 8px;">Written Instructions</h2>
+      <div class="share-rows" id="shareRows"></div>
+    </div>
+
+    <script id="sharedPatternData" type="application/json">@Html.Raw(Model.PatternJson)</script>
+  }
+</div>
+
+@section Scripts {
+  @if (Model.Lookup is { IsPaidLocked: false, Pattern: not null })
+  {
+    <script type="module" src="~/js/share-viewer.js" asp-append-version="true"></script>
+  }
+}

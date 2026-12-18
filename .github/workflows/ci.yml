@@ -1,0 +1,51 @@
+name: CI — Build & Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Build .NET 10 & Check JS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax-check frontend JavaScript modules
+        run: |
+          for f in loopcraft-prototype/js/*.js Loopcraft/Loopcraft.Web/wwwroot/js/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore NuGet packages
+        run: dotnet restore Loopcraft/Loopcraft.sln
+
+      - name: Build solution (Release)
+        run: dotnet build Loopcraft/Loopcraft.sln --configuration Release --no-restore --nologo
+
+      - name: Install dotnet-ef & verify no pending EF Core model changes
+        run: |
+          dotnet tool install dotnet-ef --version "10.0.*" --tool-path ./.dotnet-tools
+          ./.dotnet-tools/dotnet-ef migrations has-pending-model-changes \
+            --project Loopcraft/Loopcraft.Web/Loopcraft.Web.csproj \
+            --configuration Release \
+            --no-build
+          rm -rf ./.dotnet-tools
+
+      - name: Verify Release publish
+        run: dotnet publish Loopcraft/Loopcraft.Web/Loopcraft.Web.csproj --configuration Release --no-build --output ./publish --nologo

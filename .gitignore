@@ -1,0 +1,38 @@
+# .NET build output
+bin/
+obj/
+publish/
+artifacts/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+
+# Local databases & runtime data
+Loopcraft/Loopcraft.Web/App_Data/*.db
+Loopcraft/Loopcraft.Web/App_Data/*.db-shm
+Loopcraft/Loopcraft.Web/App_Data/*.db-wal
+
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.PublishSettings
+*.publishsettings
+*.pfx
+*.key
+
+# IDEs & OS
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

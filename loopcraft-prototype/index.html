@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loopcraft Studio — Crochet Pattern Designer &amp; Marketplace Prototype</title>
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <a href="#designer" class="brand" id="brandHome" title="Loopcraft Studio">
+          <svg class="brand-mark" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="8" fill="#C2593F"/>
+            <path d="M9.5 19.5C7 17 7 12.2 10 9.6C12.8 7.2 17.2 7.5 19.3 10.4C21.2 13 20.4 17 17.5 18.8C15 20.3 12 19.4 11.4 16.9C10.9 14.8 12.4 12.9 14.4 12.9C16 12.9 17.1 14 16.9 15.5" stroke="#FAF8F4" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M7.5 21.2L20.8 7.2" stroke="#F6D5C8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 0"/>
+            <circle cx="21" cy="7" r="1.4" fill="#FAF8F4"/>
+          </svg>
+          <span class="brand-name">Loopcraft</span>
+        </a>
+
+        <nav class="view-tabs" aria-label="Primary views">
+          <button type="button" class="view-tab active" data-view="designer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Designer
+          </button>
+          <button type="button" class="view-tab" data-view="projects">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            My Patterns
+            <span class="tab-count" id="projectsCountBadge">0</span>
+          </button>
+          <button type="button" class="view-tab" data-view="marketplace">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 9l1.5-5h13L20 9"/><path d="M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z"/><path d="M5 13v7h14v-7"/></svg>
+            Marketplace
+            <span class="tab-tag">V2</span>
+          </button>
+        </nav>
+
+        <div class="doc-meta" id="docMetaWrap">
+          <span class="divider-v"></span>
+          <input type="text" id="patternTitleInput" class="title-input" value="Terracotta Folk Heart" aria-label="Pattern title" maxlength="80" />
+          <span class="save-pill saved" id="saveStatusPill" title="Saved locally in browser (ASP.NET API ready)">Saved</span>
+          <span class="listed-pill hidden" id="listedStatusPill">Listed</span>
+        </div>
+      </div>
+
+      <div class="topbar-right" id="designerActions">
+        <div class="btn-group">
+          <button type="button" class="btn-icon" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          </button>
+          <button type="button" class="btn-icon" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="btnNewPattern" title="Create a new crochet chart">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New
+        </button>
+
+        <button type="button" class="btn btn-subtle" id="btnOpenImgImport" title="Convert a photo or graphic into a crochet grid">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-4.5-4.5L9 18"/></svg>
+          Image → Chart
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnSavePattern" title="Save pattern (Ctrl+S)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          Save
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btnOpenExport" title="Export PNG, SVG, Printable PDF, or Share Link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          Export
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnOpenPublish" title="List this pattern for sale on the Marketplace">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>
+          <span id="btnPublishLabel">Sell Pattern</span>
+        </button>
+
+        <button type="button" class="btn-icon" id="btnToggleInspector" title="Toggle right panel" aria-label="Toggle right inspector panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: INTERACTIVE DESIGNER -->
+    <main class="view view-designer active" id="view-designer">
+      <!-- LEFT TOOL RAIL -->
+      <aside class="rail-left" aria-label="Drawing tools and yarn palette">
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Tools</span>
+            <button type="button" class="link-mini" id="btnShowShortcuts" title="Keyboard shortcuts">?</button>
+          </div>
+          <div class="tool-grid" role="toolbar" aria-label="Chart editing tools">
+            <button type="button" class="tool-btn active" data-tool="pencil" title="Pencil — click or drag to paint (B)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              <span>Draw</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="eraser" title="Eraser — reset to background yarn (E)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16a1.5 1.5 0 0 1 0-2.1l9.9-9.9a1.5 1.5 0 0 1 2.1 0l6 6a1.5 1.5 0 0 1 0 2.1L14 20"/><path d="M6.5 12.5l6 6"/></svg>
+              <span>Erase</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="fill" title="Fill Bucket — flood fill matching region (G)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.5 8.5a2.12 2.12 0 0 0 0 3l5 5a2.12 2.12 0 0 0 3 0L19 11z"/><path d="M5 2l5 5M2 13h15"/><path d="M21 15s-2 2.2-2 3.5a2 2 0 0 0 4 0c0-1.3-2-3.5-2-3.5z"/></svg>
+              <span>Fill</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="eyedropper" title="Eyedropper — sample color & stitch (I)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 4.5a2.83 2.83 0 0 0-4 0L13 7l-1.5-1.5-1.4 1.4L11.6 8.4 4.5 15.5 3 21l5.5-1.5 7.1-7.1 1.5 1.5 1.4-1.4L17 11l2.5-2.5a2.83 2.83 0 0 0 0-4z"/></svg>
+              <span>Pick</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="line" title="Line — click and drag straight stitch line (L)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/></svg>
+              <span>Line</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="rect" title="Rectangle — click and drag box (R)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg>
+              <span>Box</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="pan" title="Pan canvas — or hold Space while dragging (H)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+              <span>Pan</span>
+            </button>
+            <button type="button" class="tool-btn" id="btnSymH" title="Mirror horizontally across center (M)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M8 7L4 12l4 5V7z"/><path d="M16 7l4 5-4 5V7z"/></svg>
+              <span>Mirror</span>
+            </button>
+          </div>
+
+          <div class="sub-controls" id="rectOptions" style="display:none;">
+            <label class="inline-check">
+              <input type="checkbox" id="chkRectFilled" />
+              <span>Filled rectangle</span>
+            </label>
+          </div>
+
+          <div class="sub-controls symmetry-row">
+            <span class="mini-label">Symmetry</span>
+            <div class="seg-mini">
+              <button type="button" id="segSymH" title="Mirror Left ↔ Right">↔ H</button>
+              <button type="button" id="segSymV" title="Mirror Top ↕ Bottom">↕ V</button>
+            </div>
+          </div>
+
+          <div class="sub-controls">
+            <span class="mini-label">Apply</span>
+            <div class="seg-control" id="paintModeSeg" role="radiogroup" aria-label="Paint mode">
+              <button type="button" class="active" data-mode="both">Both</button>
+              <button type="button" data-mode="color">Color</button>
+              <button type="button" data-mode="stitch">Stitch</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Yarn Palette</span>
+            <button type="button" class="link-mini" id="btnAddColor">+ Add</button>
+          </div>
+          <div class="palette-list" id="paletteList"></div>
+          <p class="hint-text">Tip: Click the edit icon on any yarn to swap its shade across the entire chart.</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Stitches</span>
+            <span class="muted-code" id="activeStitchLabel">SC</span>
+          </div>
+          <div class="stitch-grid" id="stitchGrid"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Display</span>
+          </div>
+          <div class="toggle-stack">
+            <label class="toggle-row">
+              <span>Stitch symbols</span>
+              <input type="checkbox" id="optStitchSymbols" />
+            </label>
+            <label class="toggle-row">
+              <span>Color key symbols</span>
+              <input type="checkbox" id="optColorSymbols" />
+            </label>
+            <label class="toggle-row">
+              <span>Gridlines</span>
+              <input type="checkbox" id="optGrid" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Row / col numbers</span>
+              <input type="checkbox" id="optNumbers" checked />
+            </label>
+            <label class="toggle-row">
+              <span>RS / WS arrows</span>
+              <input type="checkbox" id="optDirections" checked />
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER CANVAS STAGE -->
+      <section class="stage-wrap" aria-label="Crochet chart canvas">
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="chartCanvas" aria-label="Interactive crochet grid"></canvas>
+
+          <!-- Floating subtle legend badge when viewing active tracked row -->
+          <div class="row-banner hidden" id="activeRowBanner">
+            <span class="rb-tag" id="rbTag">Row 1 · RS ←</span>
+            <span class="rb-text" id="rbText"></span>
+            <div class="rb-actions">
+              <button type="button" class="btn-tiny" id="rbPrev" title="Previous row (down)">↓</button>
+              <button type="button" class="btn-tiny" id="rbNext" title="Next row (up)">↑</button>
+              <button type="button" class="btn-tiny rb-check" id="rbDone" title="Mark row completed">✓ Done</button>
+              <button type="button" class="btn-tiny" id="rbClose" title="Clear highlight">×</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="status-bar">
+          <div class="status-left">
+            <div class="zoom-controls">
+              <button type="button" class="zoom-btn" id="btnZoomOut" title="Zoom out (−)">−</button>
+              <span class="zoom-label" id="zoomLabel">100%</span>
+              <button type="button" class="zoom-btn" id="btnZoomIn" title="Zoom in (+)">+</button>
+              <button type="button" class="zoom-fit" id="btnZoomFit" title="Fit chart to view (0)">Fit</button>
+            </div>
+            <span class="status-sep"></span>
+            <span class="status-chip" id="statusGridSize">22 × 22 · 484 sts</span>
+            <span class="status-chip subtle" id="statusGaugeBadge">1:1 SC</span>
+          </div>
+          <div class="status-right">
+            <span class="status-coords" id="statusHover">Hover chart to inspect · Right-click to pick color</span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- RIGHT INSPECTOR PANEL -->
+      <aside class="rail-right" id="rightInspector" aria-label="Pattern inspector">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="insp-tab active" data-tab="instructions" role="tab" aria-selected="true">Instructions</button>
+          <button type="button" class="insp-tab" data-tab="settings" role="tab" aria-selected="false">Chart &amp; Yarn</button>
+          <button type="button" class="insp-tab" data-tab="dev" role="tab" aria-selected="false">Dev JSON</button>
+        </div>
+
+        <!-- TAB: WRITTEN INSTRUCTIONS -->
+        <div class="insp-pane active" id="pane-instructions" role="tabpanel">
+          <div class="insp-toolbar">
+            <div class="seg-mini">
+              <button type="button" class="active" data-iformat="verbose" id="btnFmtVerbose">Written</button>
+              <button type="button" data-iformat="compact" id="btnFmtCompact">Compact</button>
+            </div>
+            <div class="insp-toolbar-right">
+              <button type="button" class="btn-tiny" id="btnInstrOrder" title="Toggle bottom-up / top-down order">1 → N</button>
+              <button type="button" class="btn-tiny" id="btnCopyInstr" title="Copy written instructions">Copy</button>
+            </div>
+          </div>
+
+          <div class="progress-card" id="trackerSummary">
+            <div class="progress-head">
+              <span>Row Progress Tracker</span>
+              <span class="mono" id="progressText">0 / 22 rows</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            <div class="progress-foot">
+              <span>Click a row to highlight on chart</span>
+              <button type="button" class="link-mini hidden" id="btnResetProgress">Reset</button>
+            </div>
+          </div>
+
+          <div class="foundation-note" id="foundationNote">Foundation: Ch 23</div>
+
+          <div class="instructions-list" id="instructionsList"></div>
+        </div>
+
+        <!-- TAB: CHART SETTINGS & YARN SUMMARY -->
+        <div class="insp-pane" id="pane-settings" role="tabpanel">
+          <div class="insp-scroll">
+            <div class="field-group">
+              <label for="selCraftType">Crochet Technique</label>
+              <select id="selCraftType"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="selWorkingDir">Working Direction</label>
+              <select id="selWorkingDir">
+                <option value="flat">Flat rows (RS ← odd / WS → even)</option>
+                <option value="round">In the round (RS ← every round)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="selGaugeRatio">Stitch Aspect Ratio (Gauge)</label>
+              <select id="selGaugeRatio"></select>
+            </div>
+
+            <div class="field-group">
+              <label>Grid Dimensions (4 – 120)</label>
+              <div class="resize-row">
+                <div class="num-field">
+                  <span>Cols (W)</span>
+                  <input type="number" id="inpResizeW" min="4" max="120" value="22" />
+                </div>
+                <span class="times">×</span>
+                <div class="num-field">
+                  <span>Rows (H)</span>
+                  <input type="number" id="inpResizeH" min="4" max="120" value="22" />
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnApplyResize">Resize</button>
+              </div>
+              <p class="hint-text">Centered resize preserves your existing motif and supports Undo.</p>
+            </div>
+
+            <div class="field-group">
+              <label>Quick Transform</label>
+              <div class="action-row-3">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnFlipH">Flip H</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnFlipV">Flip V</button>
+                <button type="button" class="btn btn-ghost btn-sm danger-text" id="btnClearGrid">Clear</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="section-head">
+                <span>Yarn Usage Breakdown</span>
+                <span class="muted-code" id="totalYardsBadge">0 yd</span>
+              </div>
+              <div class="yarn-summary-list" id="yarnSummaryList"></div>
+              <p class="hint-text">Rough worsted-weight (#4) estimate including 12% allowance for tails and tapestry floats.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: DEV / ASP.NET JSON -->
+        <div class="insp-pane" id="pane-dev" role="tabpanel">
+          <div class="insp-scroll">
+            <div class="dev-callout">
+              <strong>ASP.NET Core Ready Payload</strong>
+              <p>Stored as compact palette-indexed JSON inside SQL Server <code>Patterns.PatternDataJson</code>. Swapping a palette hex never rewrites grid cells.</p>
+              <div class="dev-metrics" id="devMetrics"></div>
+            </div>
+
+            <div class="dev-endpoint">
+              <span class="http-verb">PUT</span>
+              <code>/api/patterns/<span id="devPatternId">...</span></code>
+            </div>
+
+            <div class="action-row-3" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyJson">Copy JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnDownloadJson">Download</button>
+              <label class="btn btn-ghost btn-sm file-btn">
+                Import
+                <input type="file" id="inpImportJson" accept=".json,application/json" hidden />
+              </label>
+            </div>
+
+            <pre class="json-preview" id="jsonPreview"></pre>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- VIEW 2: MY PATTERNS DASHBOARD -->
+    <main class="view view-scroll" id="view-projects">
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1>My Patterns</h1>
+            <p>Saved charts in your studio workspace (persisted in browser storage; wired to mirror <code>GET /api/patterns</code>).</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-ghost" id="btnResetDemo" title="Restore default sample patterns">Reset Demos</button>
+            <button type="button" class="btn btn-secondary" id="btnProjectsImportImg">Image → Chart</button>
+            <button type="button" class="btn btn-primary" id="btnProjectsNew">+ New Pattern</button>
+          </div>
+        </div>
+
+        <div class="stats-strip" id="projectsStatsStrip"></div>
+        <div class="cards-grid" id="projectsGrid"></div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: MARKETPLACE PREVIEW (PHASE 2 VISION) -->
+    <main class="view view-scroll" id="view-marketplace">
+      <div class="page-container">
+        <div class="mkt-hero">
+          <div class="mkt-hero-copy">
+            <span class="eyebrow-pill">Phase 2 Marketplace Preview · Client Vision Demo</span>
+            <h1>Independent Crochet Pattern Marketplace</h1>
+            <p>Publish patterns straight from the Loopcraft Designer. Buyers receive instant printable PDF charts, symbol keys, and row-by-row written instructions — while creators keep <strong>88%</strong> of every sale (before card processing).</p>
+          </div>
+          <div class="mkt-hero-cta">
+            <button type="button" class="btn btn-primary" id="btnMktPublishCurrent">List Current Pattern</button>
+            <span class="mkt-note">Checkout is simulated in this prototype. Real payments integrate via Stripe Connect / Paystack in Phase 2.</span>
+          </div>
+        </div>
+
+        <div class="mkt-filters">
+          <div class="filter-pills" id="mktCategoryPills">
+            <button type="button" class="pill active" data-cat="All">All</button>
+            <button type="button" class="pill" data-cat="Home Decor">Home Decor</button>
+            <button type="button" class="pill" data-cat="Wall Hangings">Wall Hangings</button>
+            <button type="button" class="pill" data-cat="Bags & Totes">Bags &amp; Totes</button>
+            <button type="button" class="pill" data-cat="Blankets & Graphgans">Blankets</button>
+            <button type="button" class="pill" data-cat="Wearables">Wearables</button>
+          </div>
+          <div class="mkt-search-wrap">
+            <input type="search" id="mktSearchInput" class="search-input" placeholder="Search patterns or designers..." />
+          </div>
+        </div>
+
+        <div class="cards-grid mkt-grid" id="marketplaceGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL BACKDROP & DIALOGS -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <!-- New Pattern Modal -->
+    <div class="modal hidden" id="modal-new">
+      <div class="modal-head">
+        <h2>Create New Crochet Pattern</h2>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="newTitle">Pattern Title</label>
+          <input type="text" id="newTitle" value="Untitled Tapestry Square" maxlength="80" />
+        </div>
+        <div class="preset-chips" id="newSizePresets">
+          <button type="button" class="chip" data-w="16" data-h="16">Coaster · 16×16</button>
+          <button type="button" class="chip active" data-w="24" data-h="24">Square · 24×24</button>
+          <button type="button" class="chip" data-w="36" data-h="44">Tote · 36×44</button>
+          <button type="button" class="chip" data-w="60" data-h="72">Throw · 60×72</button>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="newWidth">Width (stitches)</label>
+            <input type="number" id="newWidth" min="4" max="120" value="24" />
+          </div>
+          <div class="field-group">
+            <label for="newHeight">Height (rows)</label>
+            <input type="number" id="newHeight" min="4" max="120" value="24" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="newCraft">Technique</label>
+            <select id="newCraft"></select>
+          </div>
+          <div class="field-group">
+            <label for="newGauge">Stitch Aspect Ratio</label>
+            <select id="newGauge"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="newDir">Working Direction</label>
+            <select id="newDir">
+              <option value="flat">Flat (RS ← / WS →)</option>
+              <option value="round">In the round (RS ←)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="newStitch">Default Stitch</label>
+            <select id="newStitch"></select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmNew">Create Chart</button>
+      </div>
+    </div>
+
+    <!-- Image -> Chart Modal -->
+    <div class="modal modal-lg hidden" id="modal-image">
+      <div class="modal-head">
+        <div>
+          <h2>Image → Crochet Chart Converter</h2>
+          <p class="modal-sub">Client-side perceptual CIELAB K-Means++ quantization — upload any image or try a built-in sample.</p>
+        </div>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="img-import-layout">
+          <div class="img-import-controls">
+            <label class="dropzone" id="imgDropzone">
+              <input type="file" id="inpImageFile" accept="image/*" hidden />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+              <span><strong>Choose an image</strong> or drag &amp; drop</span>
+              <small>PNG, JPG, WEBP</small>
+            </label>
+
+            <div class="field-group">
+              <label>Or try a built-in sample</label>
+              <div class="sample-art-row">
+                <button type="button" class="sample-art-btn active" data-sample="sunset">Desert Sunset</button>
+                <button type="button" class="sample-art-btn" data-sample="daisy">Wildflower</button>
+                <button type="button" class="sample-art-btn" data-sample="mug">Coffee Mug</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="range-head">
+                <label for="imgTargetW">Chart Width (stitches)</label>
+                <span class="mono" id="imgTargetWVal">32 sts</span>
+              </div>
+              <input type="range" id="imgTargetW" min="12" max="80" value="32" />
+            </div>
+
+            <div class="field-group">
+              <div class="range-head">
+                <label for="imgMaxColors">Max Yarn Colors</label>
+                <span class="mono" id="imgMaxColorsVal">6 colors</span>
+              </div>
+              <input type="range" id="imgMaxColors" min="2" max="12" value="6" />
+            </div>
+
+            <div class="field-group">
+              <div class="range-head">
+                <label for="imgContrast">Contrast</label>
+                <span class="mono" id="imgContrastVal">0</span>
+              </div>
+              <input type="range" id="imgContrast" min="-30" max="35" value="0" />
+            </div>
+
+            <div class="field-group">
+              <div class="range-head">
+                <label for="imgBrightness">Brightness</label>
+                <span class="mono" id="imgBrightnessVal">0</span>
+              </div>
+              <input type="range" id="imgBrightness" min="-30" max="30" value="0" />
+            </div>
+
+            <div class="field-group">
+              <label class="inline-check">
+                <input type="checkbox" id="imgMatchGauge" checked />
+                <span>Adjust height for stitch aspect ratio</span>
+              </label>
+              <label class="inline-check" style="margin-top:6px;">
+                <input type="checkbox" id="imgDither" />
+                <span>Subtle dithering (softer photo gradients)</span>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <label>Detected Yarn Palette</label>
+              <div class="detected-palette" id="imgDetectedPalette"></div>
+            </div>
+          </div>
+
+          <div class="img-import-preview">
+            <div class="preview-pair">
+              <div class="preview-box">
+                <span class="preview-label">Original</span>
+                <canvas id="imgOrigCanvas" width="240" height="240"></canvas>
+              </div>
+              <div class="preview-box">
+                <span class="preview-label">Crochet Chart · <span id="imgResultDims">32 × 32</span></span>
+                <canvas id="imgChartCanvas" width="320" height="320"></canvas>
+              </div>
+            </div>
+            <p class="hint-text" style="margin-top:10px;">After applying, every cell remains fully editable with Pencil, Fill, and Symmetry tools — and you can press Undo at any time.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-secondary" id="btnImgApplyNew">Open as New Pattern</button>
+        <button type="button" class="btn btn-primary" id="btnImgApply">Replace Current Chart</button>
+      </div>
+    </div>
+
+    <!-- Edit / Add Yarn Color Modal -->
+    <div class="modal modal-sm hidden" id="modal-color">
+      <div class="modal-head">
+        <h2 id="colorModalTitle">Edit Yarn Color</h2>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="color-picker-row">
+          <input type="color" id="inpColorHexPicker" value="#C65B3F" />
+          <div class="field-group" style="flex:1;margin:0;">
+            <label for="inpColorName">Yarn Name</label>
+            <input type="text" id="inpColorName" value="Terracotta" maxlength="32" />
+          </div>
+          <div class="field-group" style="width:92px;margin:0;">
+            <label for="inpColorHex">Hex</label>
+            <input type="text" id="inpColorHex" value="#C65B3F" class="mono" maxlength="7" />
+          </div>
+        </div>
+        <div class="field-group" style="margin-top:14px;">
+          <label>Chart Symbol (for B&amp;W printing)</label>
+          <div class="symbol-picker" id="symbolPicker"></div>
+        </div>
+        <div class="field-group">
+          <label>Quick Yarn Swatches</label>
+          <div class="preset-swatches" id="yarnPresetSwatches"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost danger-text hidden" id="btnDeleteColor">Remove</button>
+        <div style="flex:1;"></div>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveColor">Save Color</button>
+      </div>
+    </div>
+
+    <!-- Export & Share Modal -->
+    <div class="modal modal-md hidden" id="modal-export">
+      <div class="modal-head">
+        <div>
+          <h2>Export &amp; Share Pattern</h2>
+          <p class="modal-sub">Download crisp chart files or generate a shareable link preview.</p>
+        </div>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-preview-row">
+          <img id="exportPreviewImg" alt="Chart export preview" />
+          <div class="export-opts">
+            <label class="inline-check"><input type="checkbox" id="expGrid" checked /><span>Include gridlines</span></label>
+            <label class="inline-check"><input type="checkbox" id="expStitchSym" /><span>Include stitch symbols</span></label>
+            <label class="inline-check"><input type="checkbox" id="expColorSym" checked /><span>Include color symbols</span></label>
+            <label class="inline-check"><input type="checkbox" id="expDirections" checked /><span>RS / WS arrows</span></label>
+            <label class="inline-check"><input type="checkbox" id="expLegend" checked /><span>Yarn color key</span></label>
+          </div>
+        </div>
+
+        <div class="export-actions-grid">
+          <button type="button" class="export-card" id="btnDoExportPng">
+            <strong>PNG Image</strong>
+            <span>High-res @2× with legend</span>
+          </button>
+          <button type="button" class="export-card" id="btnDoExportSvg">
+            <strong>Vector SVG</strong>
+            <span>Infinitely sharp paths</span>
+          </button>
+          <button type="button" class="export-card accent" id="btnDoExportPdf">
+            <strong>Printable Pattern / PDF</strong>
+            <span>Full chart + written rows</span>
+          </button>
+          <button type="button" class="export-card" id="btnDoExportJson">
+            <strong>JSON Backup</strong>
+            <span>Loopcraft schema v1</span>
+          </button>
+        </div>
+
+        <div class="share-box">
+          <div class="share-head">
+            <strong>Share Link (Preview)</strong>
+            <select id="selVisibility">
+              <option value="private">Private — only you</option>
+              <option value="unlisted">Unlisted — anyone with link</option>
+              <option value="public">Public — view only</option>
+            </select>
+          </div>
+          <div class="share-url-row">
+            <input type="text" id="inpShareUrl" readonly class="mono" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyShareUrl">Copy Link</button>
+          </div>
+          <p class="hint-text">In ASP.NET Core, this maps to <code>PatternShares.Token</code> with view/copy permissions.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Printable PDF Sheet Preview Modal -->
+    <div class="modal modal-xl hidden" id="modal-print">
+      <div class="modal-head no-print">
+        <div>
+          <h2>Printable Pattern Sheet Preview</h2>
+          <p class="modal-sub">Use your browser's Print → Save as PDF, or download the standalone HTML sheet.</p>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadPrintHtml">Download HTML</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnTriggerPrint">Print / Save PDF</button>
+          <button type="button" class="modal-close" data-close>×</button>
+        </div>
+      </div>
+      <div class="modal-body print-preview-scroll" id="printSheetContainer"></div>
+    </div>
+
+    <!-- Publish to Marketplace Modal -->
+    <div class="modal modal-md hidden" id="modal-publish">
+      <div class="modal-head">
+        <div>
+          <h2 id="publishModalTitle">Sell on Loopcraft Marketplace</h2>
+          <p class="modal-sub">Phase 2 commerce preview — publishes directly into the live Marketplace tab.</p>
+        </div>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="publish-layout">
+          <img id="publishThumb" class="publish-thumb" alt="Pattern preview" />
+          <div style="flex:1;">
+            <div class="field-group">
+              <label for="pubTitle">Listing Title</label>
+              <input type="text" id="pubTitle" maxlength="80" />
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="pubCategory">Category</label>
+                <select id="pubCategory">
+                  <option>Home Decor</option>
+                  <option>Wall Hangings</option>
+                  <option>Bags &amp; Totes</option>
+                  <option>Blankets &amp; Graphgans</option>
+                  <option>Wearables</option>
+                  <option>Motifs</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="pubSkill">Skill Level</label>
+                <select id="pubSkill">
+                  <option>Beginner</option>
+                  <option>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="pubDesc">Buyer Description</label>
+          <textarea id="pubDesc" rows="3" placeholder="Describe finished project ideas, recommended yarn weight, and what's included..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="pubPrice">Price (USD $)</label>
+            <input type="number" id="pubPrice" min="0" max="199" step="0.50" value="6.50" />
+            <p class="hint-text">Enter 0 for a free community pattern.</p>
+          </div>
+          <div class="field-group">
+            <label for="pubPreviewRows">Free Sample Rows Shown</label>
+            <input type="number" id="pubPreviewRows" min="1" max="10" value="3" />
+          </div>
+        </div>
+
+        <div class="payout-box" id="payoutBreakdown"></div>
+
+        <div class="included-files">
+          <span>Auto-bundled digital delivery:</span>
+          <span class="mini-badge">Printable PDF</span>
+          <span class="mini-badge">High-Res PNG</span>
+          <span class="mini-badge">Written Rows</span>
+          <span class="mini-badge">Row Tracker</span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost danger-text hidden" id="btnUnpublish">Unpublish</button>
+        <div style="flex:1;"></div>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmPublish">Publish Listing</button>
+      </div>
+    </div>
+
+    <!-- Marketplace Listing Detail Modal -->
+    <div class="modal modal-lg hidden" id="modal-listing">
+      <div class="modal-head">
+        <div>
+          <h2 id="listingTitle">Pattern Listing</h2>
+          <p class="modal-sub" id="listingAuthorLine"></p>
+        </div>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body" id="listingDetailBody"></div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal modal-sm hidden" id="modal-shortcuts">
+      <div class="modal-head">
+        <h2>Keyboard Shortcuts</h2>
+        <button type="button" class="modal-close" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-list">
+          <div><kbd>B</kbd><span>Draw (Pencil)</span></div>
+          <div><kbd>E</kbd><span>Eraser</span></div>
+          <div><kbd>G</kbd><span>Fill Bucket</span></div>
+          <div><kbd>I</kbd><span>Eyedropper (or right-click canvas)</span></div>
+          <div><kbd>L</kbd><span>Line tool</span></div>
+          <div><kbd>R</kbd><span>Rectangle tool</span></div>
+          <div><kbd>H</kbd> or <kbd>Space</kbd><span>Pan canvas</span></div>
+          <div><kbd>M</kbd><span>Toggle horizontal mirror symmetry</span></div>
+          <div><kbd>Ctrl</kbd> + <kbd>Z</kbd><span>Undo</span></div>
+          <div><kbd>Ctrl</kbd> + <kbd>Y</kbd><span>Redo</span></div>
+          <div><kbd>Ctrl</kbd> + <kbd>S</kbd><span>Save pattern</span></div>
+          <div><kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd><span>Zoom in, out, or fit</span></div>
+          <div><kbd>↑</kbd> / <kbd>↓</kbd><span>Step active tracked row</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- DEDICATED PRINT TARGET -->
+  <div id="printOnlyRoot" class="print-only"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
